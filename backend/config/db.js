@@ -1,4 +1,5 @@
-
+const fs = require("fs");
+const path = require("path");
 const mysql = require("mysql2");
 require("dotenv").config();
 
@@ -9,8 +10,13 @@ const db = mysql.createPool({
   database: process.env.DB_NAME,
   port:Number(process.env.DB_PORT) || 3306,
   ssl: process.env.DB_SSL === "true"
-    ? { rejectUnauthorized: true }
-    : undefined,
+  ? {
+      ca: fs.readFileSync(
+        path.join(__dirname, "../certs/raff-ca.crt")
+      ),
+      rejectUnauthorized: true
+    }
+  : undefined,
 
   waitForConnections: true,
   connectionLimit: 10,
